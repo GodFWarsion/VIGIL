@@ -7,3 +7,6 @@ backups/
 .DS_Store
 
 docs/
+
+.vscode/
+PROJECT_CONTEXT.md
