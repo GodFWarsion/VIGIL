@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URL Intel</title>
+<style>
+:root,[data-theme=blue]{--bg:#f3f8ff;--card:#fff;--ink:#0f2547;--muted:#5b6f93;--accent:#1d4ed8;--accent-ink:#fff;--line:#d7e3f8;--soft:#eaf1ff;
+ --c-malicious:#b91c1c;--c-suspicious:#c2410c;--c-low_risk:#a16207;--c-no_detections:#15803d;--c-benign:#0d9488;--c-unknown:#6b7280;--c-possible_false_positive:#0369a1}
+[data-theme=mono]{--bg:#fff;--card:#fafafa;--ink:#111;--muted:#666;--accent:#111;--accent-ink:#fff;--line:#ddd;--soft:#f0f0f0;
+ --c-malicious:#c40000;--c-suspicious:#d9480f;--c-low_risk:#8a6d00;--c-no_detections:#1a7f37;--c-benign:#0b7285;--c-unknown:#666;--c-possible_false_positive:#6741d9}
+[data-theme=dark]{--bg:#0a0a0b;--card:#141416;--ink:#ececec;--muted:#9a9aa2;--accent:#ececec;--accent-ink:#0a0a0b;--line:#2a2a2e;--soft:#1c1c20;
+ --c-malicious:#ff4d4f;--c-suspicious:#ff9f1a;--c-low_risk:#f5d90a;--c-no_detections:#34d399;--c-benign:#22d3ee;--c-unknown:#9aa0a6;--c-possible_false_positive:#a78bfa}
+.l-malicious{--c:var(--c-malicious)}.l-suspicious{--c:var(--c-suspicious)}.l-low_risk{--c:var(--c-low_risk)}.l-no_detections{--c:var(--c-no_detections)}.l-benign{--c:var(--c-benign)}.l-unknown{--c:var(--c-unknown)}.l-possible_false_positive{--c:var(--c-possible_false_positive)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.brand b{font-size:18px;letter-spacing:.02em} .brand span{color:var(--muted);margin-left:10px;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:20px}
+form,.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=password],select{flex:1;min-width:140px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+button{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)} button.ghost:hover{background:var(--soft)}
+button:disabled{opacity:.5;cursor:wait}
+.chk{display:block;margin:8px 2px;color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:14px 0} .grid .card{margin:0}
+h2{font-size:13px;margin:26px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.verdict{border-left:6px solid var(--c)}
+.vtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lbl{font-size:26px;font-weight:700;color:var(--c)} .sub{color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.url{font-family:ui-monospace,Consolas,monospace;word-break:break-all;margin:10px 0;padding:8px 10px;background:var(--soft);border-radius:6px}
+.chip{display:inline-block;padding:1px 9px;margin:2px 4px 2px 0;border:1px solid var(--line);border-radius:99px;font-size:12px;background:var(--soft)}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.meta{color:var(--muted);font-size:12.5px} .changed{margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--soft);font-size:13px;border-left:4px solid var(--c-suspicious)}
+ul{margin:8px 0;padding-left:20px}
+dl{display:grid;grid-template-columns:112px 1fr;gap:4px 10px;margin:0;font-size:13.5px} dt{color:var(--muted)} dd{margin:0;word-break:break-word}
+table{width:100%;border-collapse:collapse;font-size:13.5px} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--muted);font-weight:600}
+tr.click{cursor:pointer} tr.click:hover{background:var(--soft)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0 10px;background:var(--soft)} .bar i{display:block}
+details{margin-top:8px;font-size:13px} summary{cursor:pointer}
+a{color:var(--ink)} .err{color:var(--c-malicious);margin:8px 0} .ok{color:var(--muted);margin:8px 0}
+svg text{fill:var(--ink);font-size:10px} svg .edge{stroke:var(--line);stroke-width:1.4} g.node[data-u]{cursor:pointer} g.node:hover circle,g.node:hover rect,g.node:hover polygon{stroke:var(--ink);stroke-width:2}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)} .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--c)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 0 36px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>URL Intel</b><span>URLhaus · ThreatFox · VirusTotal · GreyNoise · AbuseIPDB</span></div>
+  <div class="row" style="flex-wrap:nowrap"><input id="key" type="password" placeholder="API key" hidden style="width:150px;min-width:100px;padding:6px 10px"><button class="ghost" id="theme">Theme</button></div>
+</header>
+<main>
+  <form id="f"><input type="text" id="u" placeholder="Paste a URL, domain or IP  (hxxp and [.] are fine)" autocomplete="off" spellcheck="false" autofocus><button id="go">Scan</button></form>
+  <label class="chk"><input type="checkbox" id="force"> Force a fresh rescan (otherwise stored results are shown)</label>
+  <div id="msg"></div>
+  <div id="res" hidden></div>
+  <h2>Stored lookups</h2>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <input type="text" id="q" placeholder="Search stored URLs..." autocomplete="off">
+      <select id="flt" style="max-width:210px;flex:0 0 auto"><option value="">All verdicts</option></select>
+    </div>
+    <div class="actions" style="margin-bottom:10px">
+      <button class="ghost" id="due">Rescan stale (24h+)</button>
+      <button class="ghost" id="expxlsx">Export Excel (colour-coded)</button>
+      <button class="ghost" id="expcsv">CSV</button><button class="ghost" id="expjson">JSON</button>
+      <span class="meta" id="stat" style="align-self:center"></span>
+    </div>
+    <table id="recent"></table>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL={malicious:'Malicious',suspicious:'Suspicious',low_risk:'Low risk',no_detections:'No detections',benign:'Benign',unknown:'Unknown',possible_false_positive:'Possible false positive'};
+const CAT={c2:'C2 / botnet',payload_delivery:'Payload delivery / dropper',phishing:'Phishing',malware_other:'Other malware',abusive_ip:'Abusive IP',none:'No category'};
+const FLAG={cdn_shared_host:'CDN / shared host',url_shortener:'URL shortener',ip_literal_host:'IP address host',userinfo_in_url:'user@ in URL',offline:'offline',online:'online',host_listed:'host listed',phishing_signals:'phishing signals',low_vt_detections:'few VT detections',vt_unavailable:'VT unavailable',vt_carried_over:'VT from earlier scan',vt_disabled:'VT not configured',urlhaus_unavailable:'URLhaus unavailable',threatfox_unavailable:'ThreatFox unavailable',greynoise_riot:'GreyNoise RIOT (benign service)',greynoise_malicious:'GreyNoise: scanner',greynoise_benign:'GreyNoise: benign',greynoise_unavailable:'GreyNoise unavailable',abuseipdb_whitelisted:'AbuseIPDB whitelisted',abuseipdb_unavailable:'AbuseIPDB unavailable',tor_exit:'Tor exit'};
+let KEY=localStorage.getItem('uikey')||'', last=null;
+const THEMES=['dark','mono','blue'], TNAME={dark:'Dark',mono:'Black & white',blue:'Blue'};
+const setTheme=t=>{document.documentElement.dataset.theme=t;localStorage.setItem('uitheme',t);$('#theme').textContent='Theme: '+TNAME[t]};
+setTheme(localStorage.getItem('uitheme')||'dark');
+$('#theme').onclick=()=>setTheme(THEMES[(THEMES.indexOf(document.documentElement.dataset.theme)+1)%3]);
+$('#key').value=KEY; $('#key').onchange=e=>{KEY=e.target.value.trim();localStorage.setItem('uikey',KEY);loadRecent()};
+$('#flt').innerHTML+=Object.entries(LABEL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'X-API-Key':KEY,...(opts.headers||{})}});
+  if(r.status===401){$('#key').hidden=false;throw new Error('API key required: enter it at the top right.')}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||r.statusText)}
+  return r;
+}
+const say=(t,cls='ok')=>$('#msg').innerHTML=t?`<div class="${cls}">${esc(t)}</div>`:'';
+const chip=t=>`<span class="chip">${esc(t)}</span>`;
+const pill=l=>`<span class="pill l-${esc(l)}">${esc(LABEL[l]||l||'-')}</span>`;
+const safeLink=(u,t)=>/^https:\/\/(urlhaus\.abuse\.ch|threatfox\.abuse\.ch|www\.virustotal\.com|viz\.greynoise\.io|www\.abuseipdb\.com)\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`:'';
+function kv(rows){return '<dl>'+rows.filter(r=>r[1]!==undefined&&r[1]!==null&&r[1]!==''&&!(Array.isArray(r[1])&&!r[1].length)).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(Array.isArray(r[1])?r[1].join(', '):r[1])}</dd>`).join('')+'</dl>'}
+const stat=s=>({listed:'listed',not_listed:'not listed',found:'found',not_found:'no record',disabled:'not configured',error:'error',rate_limited:'rate limited',pending:'pending',observed:'observed',not_observed:'not observed'}[s]||s);
+const yn=b=>b?'yes':'no';
+
+function render(r){
+  last=r; const v=r.verdict,s=r.sources,uh=s.urlhaus||{},tf=s.threatfox||{},vt=s.virustotal||{},gn=s.greynoise,ab=s.abuseipdb,st=vt.stats||{},tot=vt.total_engines||1,h=uh.host||{};
+  const bar=vt.stats?`<div class="bar"><i style="width:${st.malicious/tot*100}%;background:var(--c-malicious)"></i><i style="width:${st.suspicious/tot*100}%;background:var(--c-suspicious)"></i><i style="width:${st.harmless/tot*100}%;background:var(--c-no_detections)"></i></div>`:'';
+  $('#res').hidden=false;
+  $('#res').innerHTML=`
+  <div class="card verdict l-${esc(v.label)}">
+    <div class="vtop"><div><div class="lbl">${esc(LABEL[v.label]||v.label)}</div><div class="sub">${esc(CAT[v.category]||v.category)} · score ${v.score}/100</div></div>
+    <div class="actions"><button id="rescan">Rescan</button><button class="ghost" id="pdf">PDF report</button><button class="ghost" id="json">Copy JSON</button></div></div>
+    <div class="url">${esc(r.url_defanged)}</div>
+    <div>${v.flags.map(f=>chip(FLAG[f]||f)).join('')}</div>
+    <ul>${v.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="meta">Scanned ${esc(r.scanned_at)} (${r.age_hours}h ago${r.stale?' · stale, consider rescanning':''}) · scan #${r.scan_count} · first seen ${esc(r.first_seen)}</div>
+    ${r.changes.length?`<div class="changed"><b>Changed since last scan:</b> ${r.changes.map(esc).join(' &nbsp;|&nbsp; ')}</div>`:''}
+  </div>
+  <div class="grid">
+    <div class="card"><h3>URLhaus <span class="chip">${esc(stat(uh.status))}</span></h3>${uh.note?`<div class="meta">${esc(uh.note)}</div>`:''}
+      ${kv([['URL status',uh.url_status],['Threat',uh.threat],['Added',uh.date_added],['Last online',uh.last_online],['Tags',uh.tags],['Payloads',uh.payload_count!=null?`${uh.payload_count} seen`+(uh.payload_families?.length?` (${uh.payload_families.join(', ')})`:''):null],['Blocklists',Object.entries(uh.blacklists||{}).map(([k,x])=>k+': '+x)],['Host-level',h.url_count!=null?`${h.url_count} URL(s) listed, ${h.online_urls} online`:null]])}
+      ${safeLink(uh.reference,'Open on URLhaus')}</div>
+    <div class="card"><h3>ThreatFox <span class="chip">${esc(stat(tf.status))}</span></h3>${tf.note?`<div class="meta">${esc(tf.note)}</div>`:''}
+      ${(tf.matches||[]).map(m=>`<div style="margin-bottom:8px">${kv([['Matched on',m.matched_on],['IOC',m.ioc],['Threat',m.threat_desc||m.threat_type],['Malware',m.malware],['Confidence',m.confidence!=null?m.confidence+'%':null],['First seen',m.first_seen],['Tags',m.tags]])}${safeLink(m.link,'Open on ThreatFox')}</div>`).join('')||(tf.status==='not_listed'?'<div class="meta">No matching IOCs.</div>':'')}</div>
+    <div class="card"><h3>VirusTotal <span class="chip">${esc(stat(vt.status))}</span></h3>${vt.note?`<div class="meta">${esc(vt.note)}</div>`:''}
+      ${vt.stats?bar+kv([['Malicious',st.malicious],['Suspicious',st.suspicious],['Harmless',st.harmless],['Undetected',st.undetected],['Reputation',vt.reputation],['Threat names',vt.threat_names],['Tags',vt.tags],['Last analysis',vt.last_analysis],['Final URL',vt.final_url],['HTTP status',vt.http_status]]):''}
+      ${(vt.flagged_engines||[]).length?`<details><summary>${vt.flagged_engines.length} vendor(s) flagging it</summary><table>${vt.flagged_engines.map(e=>`<tr><td>${esc(e.engine)}</td><td>${esc(e.category)}</td><td>${esc(e.result)}</td></tr>`).join('')}</table></details>`:''}
+      ${Object.keys(vt.vendor_categories||{}).length?`<details><summary>How vendors categorise it</summary><table>${Object.entries(vt.vendor_categories).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${esc(x)}</td></tr>`).join('')}</table></details>`:''}
+      ${safeLink(vt.link,'Open on VirusTotal')}</div>
+    ${gn?`<div class="card"><h3>GreyNoise <span class="chip">${esc(stat(gn.status))}</span></h3>${gn.note?`<div class="meta">${esc(gn.note)}</div>`:''}
+      ${kv([['Classification',gn.classification],['Internet noise',gn.noise!=null?yn(gn.noise):null],['RIOT (benign svc)',gn.riot!=null?yn(gn.riot)+(gn.riot&&gn.name?` (${gn.name})`:''):null],['Name',!gn.riot?gn.name:null],['Last seen',gn.last_seen]])}${safeLink(gn.link,'Open on GreyNoise')}</div>`:''}
+    ${ab?`<div class="card"><h3>AbuseIPDB <span class="chip">${esc(stat(ab.status))}</span></h3>${ab.note?`<div class="meta">${esc(ab.note)}</div>`:''}
+      ${ab.status==='found'?kv([['Abuse confidence',ab.confidence+'%'],['Reports (90d)',ab.total_reports],['Reporters',ab.distinct_users],['Last reported',ab.last_reported],['Categories',ab.top_categories],['Whitelisted',yn(ab.whitelisted)],['Tor exit',yn(ab.tor)]]):''}${safeLink(ab.link,'Open on AbuseIPDB')}</div>`:''}
+  </div>
+  <div class="card"><h3>Relationship graph <span class="meta">built from your stored scans, no extra API calls</span></h3><div id="graph"><div class="meta">Loading...</div></div></div>
+  <div class="card"><h3>Scan history</h3><table id="hist"><tr><td class="meta">Loading...</td></tr></table></div>`;
+  $('#rescan').onclick=()=>run(r.url,true);
+  $('#json').onclick=()=>navigator.clipboard.writeText(JSON.stringify(last,null,2)).then(()=>say('JSON copied.'));
+  $('#pdf').onclick=()=>download('/v1/report.pdf?u='+encodeURIComponent(r.url),'url-report.pdf');
+  api('/v1/history?u='+encodeURIComponent(r.url)).then(x=>x.json()).then(d=>{
+    $('#hist').innerHTML='<tr><th>When (UTC)</th><th>Verdict</th><th>Score</th><th>Changes</th></tr>'+d.history.map(x=>`<tr><td>${esc(x.scanned_at)}</td><td>${pill(x.label)}</td><td>${x.score}</td><td>${esc(x.changes.join(' | ')||'-')}</td></tr>`).join('')}).catch(()=>{});
+  api('/v1/graph?u='+encodeURIComponent(r.url)).then(x=>x.json()).then(drawGraph).catch(()=>{$('#graph').innerHTML=''});
+}
+
+function drawGraph(g){
+  const el=$('#graph'), center=g.nodes.find(n=>n.center);
+  if(!center||g.edges.length<2){el.innerHTML='<div class="meta">Nothing linked yet. Links appear when your stored URLs share a host, a malware family, a ThreatFox IOC or a redirect target. Scan more URLs and this fills in.</div>';return}
+  const pos={}, kids=id=>g.nodes.filter(n=>n.parent===id), ring1=kids(center.id);
+  pos[center.id]={x:0,y:0,a:0};
+  ring1.forEach((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/ring1.length;pos[n.id]={x:Math.cos(a)*125,y:Math.sin(a)*95,a}});
+  ring1.forEach(p=>{const k=kids(p.id),spread=Math.min(1.7,.3*k.length);k.forEach((c,i)=>{const a=k.length===1?pos[p.id].a:pos[p.id].a-spread/2+i*spread/(k.length-1);pos[c.id]={x:Math.cos(a)*255,y:Math.sin(a)*200,a}})});
+  const col=n=>`var(--c-${n.verdict||'unknown'})`, short=t=>t.length>26?t.slice(0,25)+'…':t;
+  const lines=g.edges.filter(e=>pos[e.from]&&pos[e.to]).map(e=>`<line class="edge" x1="${pos[e.from].x}" y1="${pos[e.from].y}" x2="${pos[e.to].x}" y2="${pos[e.to].y}"/>`).join('');
+  const nodes=g.nodes.filter(n=>pos[n.id]).map(n=>{
+    const {x,y}=pos[n.id]; let shape;
+    if(n.kind==='url')shape=`<circle cx="${x}" cy="${y}" r="${n.center?17:12}" fill="${col(n)}" stroke="${n.center?'var(--ink)':'none'}" stroke-width="2"/>`;
+    else if(n.kind==='host')shape=`<rect x="${x-12}" y="${y-9}" width="24" height="18" rx="4" fill="var(--soft)" stroke="var(--muted)"/>`;
+    else if(n.kind==='family')shape=`<polygon points="${x},${y-13} ${x+13},${y} ${x},${y+13} ${x-13},${y}" fill="var(--soft)" stroke="var(--c-suspicious)" stroke-width="2"/>`;
+    else shape=`<rect x="${x-10}" y="${y-8}" width="20" height="16" rx="3" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>`;
+    return `<g class="node" ${n.kind==='url'&&!n.center?`data-u="${esc(n.url)}"`:''}><title>${esc(n.label)} (${esc(n.kind)}${n.verdict?', '+esc(LABEL[n.verdict]||n.verdict):''})</title>${shape}<text x="${x}" y="${y+(n.center?31:26)}" text-anchor="middle">${esc(short(n.label))}</text></g>`}).join('');
+  el.innerHTML=`<svg viewBox="-340 -250 680 500" width="100%" role="img" aria-label="Relationship graph">${lines}${nodes}</svg>
+  <div class="legend"><span>● URL (colour = verdict)</span><span>▭ host</span><span>◆ malware family</span><span>⬚ ThreatFox IOC</span><span>Click a URL to open it</span></div>`;
+  el.querySelectorAll('g.node[data-u]').forEach(g=>g.onclick=()=>{$('#u').value=g.dataset.u;run(g.dataset.u,false);scrollTo(0,0)});
+}
+
+async function run(u,refresh){
+  $('#go').disabled=true; say(refresh?'Asking all sources (can take a few seconds)...':'Looking up...');
+  try{const r=await(await api('/v1/url?u='+encodeURIComponent(u)+'&refresh='+refresh)).json();say('');render(r);loadRecent()}
+  catch(e){say(e.message,'err')} finally{$('#go').disabled=false}
+}
+$('#f').onsubmit=e=>{e.preventDefault();const u=$('#u').value.trim();if(u)run(u,$('#force').checked)};
+async function download(path,name,method='GET'){
+  try{const b=await(await api(path,{method})).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();URL.revokeObjectURL(a.href)}catch(e){say(e.message,'err')}
+}
+$('#expxlsx').onclick=()=>download('/v1/export?format=xlsx','urlintel-export.xlsx');
+$('#expcsv').onclick=()=>download('/v1/export?format=csv','urlintel-export.csv');
+$('#expjson').onclick=()=>download('/v1/export?format=json&full=true','urlintel-export.json');
+$('#due').onclick=async()=>{say('Rescanning stale URLs (VirusTotal free tier is slow: 4/min)...');try{const d=await(await api('/v1/rescan?older_than_hours=24&limit=10',{method:'POST'})).json();say(`Rescanned ${d.rescanned}; ${d.changed.length} changed.`);loadRecent()}catch(e){say(e.message,'err')}};
+let qt; $('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(loadRecent,250)}; $('#flt').onchange=loadRecent;
+async function loadRecent(){
+  try{
+    const qs=new URLSearchParams({limit:50});if($('#q').value.trim())qs.set('q',$('#q').value.trim());if($('#flt').value)qs.set('label',$('#flt').value);
+    const d=await(await api('/v1/urls?'+qs)).json(), s=await(await api('/v1/stats')).json();
+    $('#stat').textContent=`${s.total_urls} URLs · ${s.total_scans} scans · ${s.changed_24h} changed in 24h`;
+    $('#recent').innerHTML=d.items.length?'<tr><th>URL</th><th>Verdict</th><th>Score</th><th>Last scanned</th></tr>'+d.items.map(x=>`<tr class="click" data-u="${esc(x.url)}"><td style="word-break:break-all">${esc(x.url_defanged)}</td><td>${pill(x.label)}</td><td>${x.score}</td><td>${esc(x.last_scanned)}</td></tr>`).join(''):'<tr><td class="meta">Nothing matches. Scan a URL above.</td></tr>';
+    document.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{$('#u').value=tr.dataset.u;run(tr.dataset.u,false);scrollTo(0,0)});
+  }catch(e){if(!/API key/.test(e.message))say(e.message,'err')}
+}
+fetch('/v1/meta').then(r=>r.json()).then(m=>{
+  if(m.auth_required)$('#key').hidden=false;
+  const off=Object.entries(m.sources).filter(([,on])=>!on).map(([k])=>k);
+  if(off.length)say('Not configured yet: '+off.join(', ')+'. Add the keys to your .env file (GreyNoise and AbuseIPDB are optional).');
+  $('#foot').textContent=`Built by ${m.credit} with Claude (Anthropic) · URL Intel v${m.version} · metadata only, verify before acting`;
+  loadRecent();
+});
+</script>
+</body>
+</html>
