@@ -1,3 +1,16 @@
+<p align="center">
+  <img src="images/banner.svg" alt="VIGIL: URL threat-intelligence aggregator" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/storage-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white">
+  <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="Scope: indicators only" src="https://img.shields.io/badge/scope-indicators%20only-111111?style=flat-square">
+  <img alt="Built with Claude" src="https://img.shields.io/badge/built%20with-Claude-D97757?style=flat-square">
+</p>
+
 # VIGIL
 
 **One lookup. One consolidated verdict. Full history.**
@@ -336,7 +349,7 @@ Checklist before exposing it beyond your own PC:
 .
 ├── README.md
 ├── PROJECT_CONTEXT.md        short briefing to paste into a new chat to resume work
-├── docs/ROADMAP.md           task checklist
+├── images/banner.svg           README banner
 ├── .env.example              copy to .env and fill in
 ├── requirements.txt
 ├── Dockerfile / docker-compose.yml
