@@ -7,11 +7,12 @@
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/storage-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white">
   <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3DA639?style=flat-square">
   <img alt="Scope: indicators only" src="https://img.shields.io/badge/scope-indicators%20only-111111?style=flat-square">
   <img alt="Built with Claude" src="https://img.shields.io/badge/built%20with-Claude-D97757?style=flat-square">
 </p>
 
-# VIGIL
+# VIGIL 
 
 **One lookup. One consolidated verdict. Full history.**
 
@@ -348,6 +349,7 @@ Checklist before exposing it beyond your own PC:
 ```
 .
 ├── README.md
+├── LICENSE                   MIT
 ├── PROJECT_CONTEXT.md        short briefing to paste into a new chat to resume work
 ├── images/banner.svg           README banner
 ├── .env.example              copy to .env and fill in
@@ -475,4 +477,4 @@ Built by **Pratyush Nair** with **Claude (Anthropic)**.
 
 Data and services: abuse.ch (URLhaus, ThreatFox), VirusTotal, GreyNoise, AbuseIPDB. Built with FastAPI, SQLite, ReportLab and openpyxl.
 
-**License:** not yet chosen. Add a license file before making the repository public.
+**License:** [MIT](LICENSE).
